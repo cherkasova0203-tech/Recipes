@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Книга рецептов · v5</title>
+<style>
+  :root{--bg:#0f1115;--card:#181c23;--text:#e8eaed;--muted:#9aa0a6;--accent:#4ade80;--accent2:#60a5fa;--warn:#fbbf24;--danger:#f87171;--border:#2a2f3a;}
+  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+  body{margin:0;background:var(--bg);color:var(--text);padding:16px;max-width:960px;margin:0 auto;}
+  h1{font-size:22px;margin:0 0 4px;}
+  h2{font-size:16px;margin:0 0 10px;color:var(--accent);}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .row>*{flex:1;min-width:110px;}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;}
+  input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0f1115;color:var(--text);font-size:15px;}
+  textarea{min-height:80px;resize:vertical;}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent2);}
+  button{padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:#0b1220;font-weight:700;cursor:pointer;font-size:14px;}
+  button.secondary{background:#2a2f3a;color:var(--text);}
+  button.danger{background:var(--danger);color:#1a0b0b;}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;}
+  .chip{display:flex;align-items:center;gap:6px;background:#181c23;border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;}
+  .chip input{width:16px;height:16px;flex:none;}
+  .recipe{border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px;background:#11151c;}
+  .recipe .top{display:flex;gap:12px;}
+  .recipe img{width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none;background:#0f1115;}
+  .recipe .title{font-weight:800;font-size:16px;margin-bottom:4px;}
+  .recipe .meta{font-size:12px;color:var(--muted);}
+  .recipe .kbju{font-size:12px;color:var(--accent2);margin-top:4px;}
+  .recipe .per100{margin-top:8px;background:#0f1115;border:1px solid var(--border);border-radius:10px;padding:8px;}
+  .recipe .per100 .h{font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .recipe .per100 .cell{background:#181c23;border-radius:8px;padding:6px;text-align:center;}
+  .recipe .per100 .cell .v{font-weight:800;font-size:15px;}
+  .recipe .per100 .cell .k{font-size:11px;color:var(--muted);}
+  .preview100{margin-top:10px;background:#0f1115;border:1px dashed var(--accent2);border-radius:10px;padding:10px;}
+  .preview100 .h{font-size:12px;color:var(--accent2);margin-bottom:6px;}
+  .preview100 .cell{background:#181c23;border-radius:8px;padding:6px;text-align:center;}
+  .preview100 .cell .v{font-weight:800;font-size:15px;}
+  .preview100 .cell .k{font-size:11px;color:var(--muted);}
+  .badge{font-size:11px;padding:2px 8px;border-radius:999px;background:#2a2f3a;color:var(--muted);margin-right:4px;}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px;}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#0b1220;padding:10px 16px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99;max-width:90%;text-align:center;}
+  .toast.show{opacity:1;}
+  .warnBanner{background:rgba(251,191,36,.15);border:1px solid var(--warn);color:var(--warn);padding:10px;border-radius:10px;font-size:12px;margin-bottom:12px;}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  @media(max-width:600px){.grid4{grid-template-columns:repeat(2,1fr);}}
+  .searchbar{display:flex;gap:8px;margin-bottom:10px;}
+  .searchbar input{flex:1;}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:20px;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;}
+  .topbar h1{margin:0;}
+  .fab{position:fixed;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;font-size:26px;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 20px rgba(0,0,0,.4);}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .back{background:#2a2f3a;color:var(--text);padding:8px 12px;border-radius:10px;font-size:13px;}
+</style>
+</head>
+<body>
+
+<div id="storageWarn" class="warnBanner" style="display:none">
+  ⚠️ Хранилище браузера недоступно. Рецепты живут до закрытия страницы.
+</div>
+
+<!-- ГЛАВНАЯ -->
+<div class="screen active" id="screenHome">
+  <div class="topbar">
+    <h1>Книга рецептов</h1>
+  </div>
+  <div class="sub">Поиск, категории, КБЖУ на всё и на 100 г готового</div>
+
+  <div class="card">
+    <div class="searchbar">
+      <input id="q" placeholder="Поиск по названию или ингредиенту..." oninput="renderList()">
+    </div>
+    <div class="chips" id="filterChips"></div>
+  </div>
+
+  <div id="list"></div>
+  <button class="fab" onclick="openForm()">+</button>
+</div>
+
+<!-- ЭКРАН ДОБАВЛЕНИЯ/РЕДАКТИРОВАНИЯ -->
+<div class="screen" id="screenForm">
+  <div class="topbar">
+    <button class="back" onclick="closeForm()">← Назад</button>
+    <h1 id="formTitle" style="font-size:18px">Новый рецепт</h1>
+  </div>
+  <input id="editId" type="hidden" value="">
+
+  <div class="card">
+    <div class="row">
+      <div style="flex:2;min-width:200px"><label>Название</label><input id="rName" placeholder="Например: Гуляш из говядины"></div>
+      <div><label>Фото</label><input id="rPhoto" type="file" accept="image/*"></div>
+    </div>
+    <div id="photoPreview" class="hint"></div>
+
+    <label>Категории (можно несколько)</label>
+    <div class="chips" id="catChips"></div>
+
+    <label>Ингредиенты (по одному в строке)</label>
+    <textarea id="rIng" placeholder="Говядина — 400 г&#10;Лук — 100 г&#10;Томатная паста — 1 ст. л."></textarea>
+
+    <label>Готовка (пошагово, по одному шагу в строке)</label>
+    <textarea id="rSteps" placeholder="Замариновать мясо на ночь&#10;Обжарить 5–7 минут&#10;Тушить 40–60 минут"></textarea>
+
+    <div class="grid4">
+      <div><label>Вес готового, г</label><input id="rWeight" type="number" placeholder="700" oninput="updatePreview()"></div>
+      <div><label>Ккал всего</label><input id="rKcal" type="number" placeholder="1000" oninput="updatePreview()"></div>
+      <div><label>Белки всего, г</label><input id="rProt" type="number" placeholder="100" oninput="updatePreview()"></div>
+      <div><label>Жиры всего, г</label><input id="rFat" type="number" placeholder="40" oninput="updatePreview()"></div>
+      <div><label>Углеводы всего, г</label><input id="rCarb" type="number" placeholder="30" oninput="updatePreview()"></div>
+    </div>
+
+    <div class="preview100">
+      <div class="h">На 100 г готового (предпросмотр):</div>
+      <div class="grid4" id="previewGrid">
+        <div class="cell"><div class="v">—</div><div class="k">ккал</div></div>
+        <div class="cell"><div class="v">—</div><div class="k">белки</div></div>
+        <div class="cell"><div class="v">—</div><div class="k">жиры</div></div>
+        <div class="cell"><div class="v">—</div><div class="k">углеводы</div></div>
+      </div>
+      <div class="hint" id="previewHint">Введи вес и КБЖУ — цифры появятся здесь.</div>
+    </div>
+
+    <div style="margin-top:10px" class="row">
+      <button onclick="saveRecipe()">Сохранить рецепт</button>
+      <button class="secondary" onclick="fillFromText()">Заполнить из текста</button>
+      <button class="secondary" onclick="openAI()">Открыть ChatGPT</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Данные</h2>
+    <div class="row">
+      <button class="secondary" onclick="exportData()">Экспорт JSON</button>
+      <button class="secondary" onclick="document.getElementById('importFile').click()">Импорт</button>
+      <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)">
+      <button class="danger" onclick="resetAll()">Сбросить всё</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LS='recipeBook_v5';
+const memoryStore={};
+let storageOK=true;
+try{localStorage.setItem('__t__','1');localStorage.removeItem('__t__');}catch(e){storageOK=false;document.getElementById('storageWarn').style.display='block';}
+function safeGet(k){try{return storageOK?localStorage.getItem(k):(memoryStore[k]||null);}catch(e){return memoryStore[k]||null;}}
+function safeSet(k,v){try{if(storageOK)localStorage.setItem(k,v);else memoryStore[k]=v;}catch(e){memoryStore[k]=v;}}
+
+const CATS=['гарнир','птица','мясо','десерт','салат','творог','праздник'];
+let state=JSON.parse(safeGet(LS)||'null')||{recipes:[]};
+let currentFilter=new Set();
+let currentPhoto='';
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function save(){safeSet(LS,JSON.stringify(state));}
+function uid(){return 'r'+Date.now()+Math.random().toString(36).slice(2,6);}
+function num(s){if(!s)return 0;const m=String(s).replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):0;}
+function numRange(s){if(!s)return 0;const m=String(s).replace(',','.').match(/\d+(\.\d+)?\s*[–—-]\s*\d+(\.\d+)?/);if(m){const p=m[0].split(/[–—-]/).map(x=>parseFloat(x.trim()));return (p[0]+p[1])/2;}return num(s);}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openForm(){showScreen('screenForm');}
+function closeForm(){showScreen('screenHome');}
+
+function renderCats(){
+  document.getElementById('catChips').innerHTML=CATS.map(c=>`<label class="chip"><input type="checkbox" value="${c}" class="catChk"> ${c}</label>`).join('');
+  document.getElementById('filterChips').innerHTML=CATS.map(c=>`<label class="chip"><input type="checkbox" value="${c}" onchange="toggleFilter('${c}',this.checked)"> ${c}</label>`).join('');
+}
+function toggleFilter(c,on){if(on)currentFilter.add(c);else currentFilter.delete(c);renderList();}
+
+function readPhoto(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{currentPhoto=r.result;document.getElementById('photoPreview').innerHTML=`<img src="${currentPhoto}" style="max-width:120px;border-radius:8px;margin-top:6px">`;};
+  r.readAsDataURL(f);
+}
+
+function updatePreview(){
+  const w=parseFloat(document.getElementById('rWeight').value)||0;
+  const kcal=parseFloat(document.getElementById('rKcal').value)||0;
+  const prot=parseFloat(document.getElementById('rProt').value)||0;
+  const fat=parseFloat(document.getElementById('rFat').value)||0;
+  const carb=parseFloat(document.getElementById('rCarb').value)||0;
+  const g=document.getElementById('previewGrid');
+  const hint=document.getElementById('previewHint');
+  if(w>0){
+    g.innerHTML=`
+      <div class="cell"><div class="v">${Math.round(kcal/w*100)}</div><div class="k">ккал</div></div>
+      <div class="cell"><div class="v">${(prot/w*100).toFixed(1)}</div><div class="k">белки</div></div>
+      <div class="cell"><div class="v">${(fat/w*100).toFixed(1)}</div><div class="k">жиры</div></div>
+      <div class="cell"><div class="v">${(carb/w*100).toFixed(1)}</div><div class="k">углеводы</div></div>`;
+    hint.textContent='Расчёт по введённому весу готового блюда.';
+  }else{
+    g.innerHTML=`
+      <div class="cell"><div class="v">—</div><div class="k">ккал</div></div>
+      <div class="cell"><div class="v">—</div><div class="k">белки</div></div>
+      <div class="cell"><div class="v">—</div><div class="k">жиры</div></div>
+      <div class="cell"><div class="v">—</div><div class="k">углеводы</div></div>`;
+    hint.textContent='Введи вес и КБЖУ — цифры появятся здесь.';
+  }
+}
+
+function saveRecipe(){
+  const id=document.getElementById('editId').value;
+  const name=document.getElementById('rName').value.trim();
+  if(!name){toast('Введи название');return;}
+  const cats=[...document.querySelectorAll('.catChk:checked')].map(x=>x.value);
+  const ing=document.getElementById('rIng').value.split('\n').map(s=>s.trim().replace(/^[-•]\s*/,'')).filter(Boolean);
+  const steps=document.getElementById('rSteps').value.split('\n').map(s=>s.trim().replace(/^\d+[.)]\s*/,'').replace(/^[-•]\s*/,'')).filter(Boolean);
+  const weight=parseFloat(document.getElementById('rWeight').value)||0;
+  const kcal=parseFloat(document.getElementById('rKcal').value)||0;
+  const prot=parseFloat(document.getElementById('rProt').value)||0;
+  const fat=parseFloat(document.getElementById('rFat').value)||0;
+  const carb=parseFloat(document.getElementById('rCarb').value)||0;
+  if(id){
+    const i=state.recipes.findIndex(r=>r.id===id);
+    if(i>=0){state.recipes[i]={...state.recipes[i],name,cats,photo:currentPhoto||state.recipes[i].photo,ing,steps,weight,kcal,prot,fat,carb};}
+    toast('Рецепт обновлён');
+  }else{
+    state.recipes.push({id:uid(),name,cats,photo:currentPhoto,ing,steps,weight,kcal,prot,fat,carb,created:Date.now()});
+    toast('Рецепт сохранён');
+  }
+  save();renderList();clearForm();closeForm();
+}
+
+function editRecipe(id){
+  const r=state.recipes.find(x=>x.id===id);if(!r)return;
+  document.getElementById('editId').value=id;
+  document.getElementById('formTitle').textContent='Редактировать рецепт';
+  document.getElementById('rName').value=r.name;
+  document.querySelectorAll('.catChk').forEach(x=>x.checked=r.cats.includes(x.value));
+  document.getElementById('rIng').value=r.ing.join('\n');
+  document.getElementById('rSteps').value=r.steps.join('\n');
+  document.getElementById('rWeight').value=r.weight||'';
+  document.getElementById('rKcal').value=r.kcal||'';
+  document.getElementById('rProt').value=r.prot||'';
+  document.getElementById('rFat').value=r.fat||'';
+  document.getElementById('rCarb').value=r.carb||'';
+  currentPhoto=r.photo||'';
+  document.getElementById('photoPreview').innerHTML=r.photo?`<img src="${r.photo}" style="max-width:120px;border-radius:8px;margin-top:6px">`:'';
+  updatePreview();
+  showScreen('screenForm');
+}
+
+function clearForm(){
+  ['rName','rIng','rSteps','rWeight','rKcal','rProt','rFat','rCarb'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('.catChk').forEach(x=>x.checked=false);
+  currentPhoto='';document.getElementById('photoPreview').innerHTML='';
+  document.getElementById('rPhoto').value='';
+  document.getElementById('editId').value='';
+  document.getElementById('formTitle').textContent='Новый рецепт';
+  updatePreview();
+}
+
+function renderList(){
+  const q=document.getElementById('q').value.toLowerCase().trim();
+  let list=state.recipes.slice().reverse();
+  if(q)list=list.filter(r=>r.name.toLowerCase().includes(q)||r.ing.some(i=>i.toLowerCase().includes(q)));
+  if(currentFilter.size)list=list.filter(r=>r.cats.some(c=>currentFilter.has(c)));
+  document.getElementById('list').innerHTML=list.map(r=>{
+    const hasW=r.weight>0;
+    const per100=hasW?{
+      kcal:Math.round(r.kcal/r.weight*100),
+      prot:(r.prot/r.weight*100).toFixed(1),
+      fat:(r.fat/r.weight*100).toFixed(1),
+      carb:(r.carb/r.weight*100).toFixed(1)
+    }:null;
+    return `<div class="recipe">
+      <div class="top">
+        ${r.photo?`<img src="${r.photo}">`:'<div style="width:96px;height:96px;border-radius:10px;background:#0f1115;flex:none"></div>'}
+        <div style="flex:1">
+          <div class="title">${r.name}</div>
+          <div class="meta">${r.cats.map(c=>`<span class="badge">${c}</span>`).join('')}</div>
+          <div class="kbju">Всего: ${r.kcal} ккал · Б ${r.prot} · Ж ${r.fat} · У ${r.carb}${hasW?` · вес ${r.weight} г`:''}</div>
+          ${hasW?`
+            <div class="per100">
+              <div class="h">На 100 г готового:</div>
+              <div class="grid4">
+                <div class="cell"><div class="v">${per100.kcal}</div><div class="k">ккал</div></div>
+                <div class="cell"><div class="v">${per100.prot}</div><div class="k">белки</div></div>
+                <div class="cell"><div class="v">${per100.fat}</div><div class="k">жиры</div></div>
+                <div class="cell"><div class="v">${per100.carb}</div><div class="k">углеводы</div></div>
+              </div>
+            </div>
+          `:`<div class="hint" style="margin-top:4px">Укажи вес готового блюда, чтобы увидеть КБЖУ на 100 г</div>`}
+          <div class="hint">${r.ing.length} ингредиентов · ${r.steps.length} шагов</div>
+        </div>
+      </div>
+      <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--accent2)">Показать рецепт</summary>
+        <div class="hint" style="margin-top:6px"><b>Ингредиенты:</b></div>
+        <ul style="margin:4px 0 8px 18px;padding:0">${r.ing.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <div class="hint"><b>Готовка:</b></div>
+        <ol style="margin:4px 0 8px 18px;padding:0">${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+        <div class="row">
+          <button class="secondary" onclick="editRecipe('${r.id}')">Изменить</button>
+          <button class="secondary" onclick="deleteRecipe('${r.id}')">Удалить</button>
+        </div>
+      </details>
+    </div>`;
+  }).join('')||'<div class="empty">Пока нет рецептов. Нажми «+», чтобы добавить.</div>';
+}
+
+function deleteRecipe(id){
+  if(!confirm('Удалить рецепт?'))return;
+  state.recipes=state.recipes.filter(r=>r.id!==id);
+  save();renderList();toast('Удалено');
+}
+
+function fillFromText(){
+  const text=prompt('Вставь текст рецепта (название, ингредиенты, шаги, КБЖУ):');
+  if(!text)return;
+  const lines=text.split('\n').map(s=>s.trim()).filter(Boolean);
+  document.getElementById('rName').value=lines[0].replace(/^#+\s*/,'')||'';
+  const ingMatch=text.match(/(?:ингредиенты|состав)[\s\S]*?(?=приготовление|готовка|шаги|$)/i);
+  if(ingMatch){
+    const ingLines=ingMatch[0].split('\n').slice(1).map(s=>s.trim().replace(/^[-•]\s*/,'')).filter(Boolean);
+    document.getElementById('rIng').value=ingLines.join('\n');
+  }
+  const stepMatch=text.match(/(?:приготовление|готовка|шаги)[\s\S]*/i);
+  if(stepMatch){
+    const stepLines=stepMatch[0].split('\n').slice(1).map(s=>s.trim().replace(/^\d+[.)]\s*/,'').replace(/^[-•]\s*/,'')).filter(Boolean);
+    document.getElementById('rSteps').value=stepLines.join('\n');
+  }
+  const k=text.match(/(\d+(?:[–-]\d+)?)\s*ккал/i);if(k)document.getElementById('rKcal').value=numRange(k[1]);
+  const p=text.match(/белк[иов]*[^0-9]*(\d+(?:[–-]\d+)?)/i);if(p)document.getElementById('rProt').value=numRange(p[1]);
+  const f=text.match(/жир[ыов]*[^0-9]*(\d+(?:[–-]\d+)?)/i);if(f)document.getElementById('rFat').value=numRange(f[1]);
+  const c=text.match(/углевод[ыов]*[^0-9]*(\d+(?:[–-]\d+)?)/i);if(c)document.getElementById('rCarb').value=numRange(c[1]);
+  const w=text.match(/(?:вес|масса)[^0-9]*(\d+(?:[–-]\d+)?)\s*г/i);if(w)document.getElementById('rWeight').value=numRange(w[1]);
+  updatePreview();
+  toast('Поля заполнены — проверь вручную');
+}
+
+function openAI(){
+  const prompt=encodeURIComponent('Разбери рецепт по ссылке/фото: название, категории, ингредиенты, пошаговая готовка, вес готового блюда, КБЖУ на всё блюдо и на 100 г готового. Верни текстом.');
+  window.open('https://chat.openai.com/?q='+prompt,'_blank');
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='recipes-data.json';a.click();
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{state=JSON.parse(r.result);save();renderList();toast('Импортировано');}catch{toast('Ошибка файла');}};
+  r.readAsText(f);
+}
+function resetAll(){
+  if(!confirm('Удалить все рецепты?'))return;
+  state={recipes:[]};save();renderList();toast('Сброшено');
+}
+
+function init(){
+  renderCats();
+  document.getElementById('rPhoto').addEventListener('change',readPhoto);
+  updatePreview();
+  renderList();
+}
+init();
+</script>
+</body>
+</html>
