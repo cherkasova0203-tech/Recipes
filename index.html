@@ -153,7 +153,7 @@ try{localStorage.setItem('__t__','1');localStorage.removeItem('__t__');}catch(e)
 function safeGet(k){try{return storageOK?localStorage.getItem(k):(memoryStore[k]||null);}catch(e){return memoryStore[k]||null;}}
 function safeSet(k,v){try{if(storageOK)localStorage.setItem(k,v);else memoryStore[k]=v;}catch(e){memoryStore[k]=v;}}
 
-const CATS=['гарнир','птица','мясо','десерт','салат','творог','праздник'];
+const CATS=['гарнир','птица','мясо','десерт','салат','творог','праздник', 'яйцо'];
 let state=JSON.parse(safeGet(LS)||'null')||{recipes:[]};
 let currentFilter=new Set();
 let currentPhoto='';
