@@ -452,13 +452,4 @@ init();
 </script>
 </body>
 </html>
-function clearForm(){
-  ['rName','rIng','rSteps','rWeight','rKcal','rProt','rFat','rCarb','rVideo'].forEach(id=>document.getElementById(id).value='');
-  document.querySelectorAll('.catChk').forEach(x=>x.checked=false);
-  currentPhoto='';document.getElementById('photoPreview').innerHTML='';
-  document.getElementById('rPhoto').value='';
-  document.getElementById('editId').value='';
-  document.getElementById('formTitle').textContent='Новый рецепт';
-  updatePreview();
-}
-
+ 
